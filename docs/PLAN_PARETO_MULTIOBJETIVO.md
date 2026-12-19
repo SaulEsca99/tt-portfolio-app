@@ -34,7 +34,7 @@ como base porque su `web/` es anterior al i18n y a Better Auth).
 
 ## 3. Fases
 
-### F1: Motor Pareto (`ml-service`) ← se empieza aquí
+### F1: Motor Pareto (`ml-service`) ✅ implementada (23 pruebas nuevas; suite: 105 pasan)
 - `app/optimization/nsga2.py`: ordenamiento no dominado, distancia de apiñamiento, torneo binario,
   cruce aritmético, mutación gaussiana, `repair`. Semilla fija (RNF-07).
 - `app/optimization/pareto.py`: `select_by_risk_profile(front, rho)`, hipervolumen, barrido de λ

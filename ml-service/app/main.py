@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.security import verify_api_key
-from app.routers import optimize, backtest, predict, assets
+from app.routers import optimize, backtest, predict, assets, pareto
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +52,7 @@ app.add_middleware(
 # Registrar routers (todos requieren API key — ver security.py)
 app.include_router(assets.router, prefix="/assets", tags=["assets"])
 app.include_router(predict.router, prefix="/predict", tags=["predict"])
+app.include_router(pareto.router, prefix="/optimize/pareto", tags=["optimize"])
 app.include_router(optimize.router, prefix="/optimize", tags=["optimize"])
 app.include_router(backtest.router, prefix="/backtest", tags=["backtest"])
 
