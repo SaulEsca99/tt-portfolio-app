@@ -116,8 +116,12 @@ export async function askAssistant(userId: string, message: string, selection?: 
     .orderBy(desc(chatMessageTable.createdAt))
     .limit(MAX_HISTORY);
 
+  // La API de Anthropic exige que la conversación empiece con un mensaje del usuario.
+  const past = history.reverse().map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+  while (past.length && past[0].role !== "user") past.shift();
+
   const messages = [
-    ...history.reverse().map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+    ...past,
     {
       role: "user" as const,
       content: `CONTEXTO (JSON):\n${JSON.stringify(context)}\n\nPREGUNTA:\n${message}`,
@@ -145,9 +149,12 @@ export async function askAssistant(userId: string, message: string, selection?: 
   const answer = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("\n").trim();
   if (!answer) throw new Error("Respuesta vacía del modelo.");
 
+  // Marcas de tiempo explícitas y distintas: con defaultNow() las dos filas del mismo INSERT
+  // comparten timestamp y el orden del historial quedaría indeterminado.
+  const now = Date.now();
   await db.insert(chatMessageTable).values([
-    { userId, role: "user", content: message, contextSnapshot: context },
-    { userId, role: "assistant", content: answer },
+    { userId, role: "user", content: message, contextSnapshot: context, createdAt: new Date(now) },
+    { userId, role: "assistant", content: answer, createdAt: new Date(now + 1) },
   ]);
   return { answer, context };
 }
