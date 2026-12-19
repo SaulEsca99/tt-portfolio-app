@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -286,3 +286,36 @@ async def get_pareto(
         selected_index=sel, front=_front_to_points(front), hypervolume=_hv(front),
         n_observations=run.params.get("n_observations", 0),
         excluded=run.params.get("excluded", {}))
+
+
+VECTOR_FEATURES = ["expected_return", "expected_risk", "sharpe_ratio", "n_assets", "risk_profile"]
+
+
+@router.get("/{run_id}/vector")
+async def get_pareto_vector(
+    run_id: str,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    risk_profile: float = Query(0.5, ge=0.0, le=1.0),
+    format: Literal["json", "csv"] = "json",
+):
+    """
+    Salida de la corrida como VECTOR de forma fija, pensada como entrada de un modelo posterior
+    (p. ej. una red neuronal que elija la mejor cartera; trabajo futuro).
+
+    Orden fijo: [w_<ticker> en orden alfabético…, expected_return, expected_risk, sharpe_ratio,
+    n_assets, risk_profile]. Los pesos suman 1.
+    """
+    resp = await get_pareto(run_id, db, risk_profile)
+    point = resp.front[resp.selected_index]
+    weights = {w.ticker: w.weight for w in point.weights}
+    tickers = sorted({w.ticker for p in resp.front for w in p.weights})
+    names = [f"w_{t}" for t in tickers] + VECTOR_FEATURES
+    values = [weights.get(t, 0.0) for t in tickers] + [
+        point.expected_return, point.expected_risk, point.sharpe_ratio,
+        float(sum(1 for t in tickers if weights.get(t, 0.0) > MIN_WEIGHT_REPORTED)), risk_profile,
+    ]
+    if format == "csv":
+        csv = ",".join(names) + "\n" + ",".join(f"{v:.8g}" for v in values) + "\n"
+        return Response(csv, media_type="text/csv")
+    return {"optimizationRunId": resp.optimization_run_id, "method": resp.method,
+            "names": names, "vector": values}

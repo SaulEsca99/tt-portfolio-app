@@ -209,3 +209,19 @@ async def test_router_errors_and_auth(client):
     assert (await client.get(f"/optimize/pareto/{uuid.uuid4()}")).status_code == 404
     assert (await client.post("/optimize/pareto", json={
         "portfolio_id": client.portfolio_id, "risk_profile": 1.5})).status_code == 422
+
+
+async def test_vector_fixed_order_and_csv(client):
+    r = await client.post("/optimize/pareto", json={
+        "portfolio_id": client.portfolio_id, "params": FAST_BODY})
+    run_id = r.json()["optimizationRunId"]
+    v = (await client.get(f"/optimize/pareto/{run_id}/vector", params={"risk_profile": 0.3})).json()
+    assert len(v["names"]) == len(v["vector"])
+    wnames = [n for n in v["names"] if n.startswith("w_")]
+    assert wnames == sorted(wnames)
+    assert sum(v["vector"][: len(wnames)]) == pytest.approx(1.0, abs=1e-4)
+    assert v["names"][-1] == "risk_profile" and v["vector"][-1] == pytest.approx(0.3)
+    c = await client.get(f"/optimize/pareto/{run_id}/vector", params={"format": "csv"})
+    assert c.headers["content-type"].startswith("text/csv")
+    assert c.text.splitlines()[0].split(",") == v["names"]
+    assert (await client.get(f"/optimize/pareto/{uuid.uuid4()}/vector")).status_code == 404

@@ -45,7 +45,7 @@ como base porque su `web/` es anterior al i18n y a Better Auth).
 - Criterio de aceptación: frente de ≥30 puntos no dominados, todos factibles, en < 10 s con 10
   activos; hipervolumen ≥ 95 % del barrido SLSQP.
 
-### F2: Datos, cardinalidad y diseño experimental (O2, O3)
+### F2: Datos, cardinalidad y diseño experimental (O2, O3) ✅ scripts y documento listos; resultados reales por reportar
 - `scripts/cardinality_study.py`: frente por K ∈ {3,…,N}; informa el K a partir del cual la mejora
   marginal del Sharpe/hipervolumen es menor que un umbral.
 - `docs/DISENO_EXPERIMENTAL.md`: universo, frecuencia, ventana, escalas (μ y σ anualizados ×252),
@@ -53,25 +53,25 @@ como base porque su `web/` es anterior al i18n y a Better Auth).
 - Resultados con datos reales de Yahoo vía `export_prices.py`; si no hay red, se deja marcado como
   "por reportar" (no se inventan cifras).
 
-### F3: API web y gráfica interactiva (O1, O5)
+### F3: API web y gráfica interactiva (O1, O5) ✅ pestaña "Frontera de Pareto" en el detalle de cartera
 - `web/src/app/api/optimize/pareto/route.ts` (proxy servidor→`ml-service`, la clave nunca sale al
   navegador).
 - `/optimize`: gráfica Recharts riesgo-retorno, slider ρ, selección de región por arrastre con zoom
   y tabla de carteras de la región, comparación de corridas guardadas.
 - i18n ES/EN para todo texto nuevo.
 
-### F4: Asistente con contexto de corridas (O6)
+### F4: Asistente con contexto de corridas (O6) ✅ (requiere ANTHROPIC_API_KEY; proveedor elegido: API de Anthropic)
 - Armar un contexto compacto: universo, parámetros, frente resumido, punto elegido, región
   seleccionada, últimas N corridas.
 - `web/src/app/api/assistant/route.ts` + `ml-gateway` → LLM. **Falta decidir el proveedor y la
   clave** (ver preguntas abiertas).
 - `/assistant` deja de ser un mock; botón "Explicar esta región" desde la gráfica.
 
-### F5: Vector de salida (O7)
+### F5: Vector de salida (O7) ✅ GET /optimize/pareto/{id}/vector (JSON/CSV)
 - `GET /optimize/runs/{id}/vector`: orden fijo de tickers, pesos, μ, σ, Sharpe, K, ρ, semilla.
   JSON y CSV. Se documenta como insumo de la red de selección (trabajo futuro).
 
-### F6: Pruebas con usuarios (O4)
+### F6: Pruebas con usuarios (O4) ✅ guía lista; falta reclutar participantes
 - `docs/PRUEBAS_USUARIOS.md`: 5-8 participantes de finanzas, 4-5 tareas guiadas, cuestionario SUS,
   registro de tiempos y errores.
 
@@ -85,7 +85,7 @@ como base porque su `web/` es anterior al i18n y a Better Auth).
 - PR a `main` al cerrar F3; F4-F6 en PRs aparte.
 
 ## 5. Preguntas abiertas
-1. ¿Qué proveedor de LLM usará el asistente (y de dónde sale la clave)?
+1. ~~Proveedor de LLM~~ → se eligió la API de Anthropic (`ANTHROPIC_API_KEY`, solo servidor). Falta crear la clave y ponerla en Vercel.
 2. ¿"0.6" del profesor es un perfil de riesgo normalizado o el λ de la utilidad?
-3. ¿Se fija el universo de activos al del compañero (`universo_activos.json`) o se mantiene el catálogo libre?
+3. ~~Universo~~ → se mantienen los 3 universos de estudio de `universe_study.py` y el catálogo libre en la app.
 4. ¿Quién consigue a los usuarios de finanzas y para qué fecha?
