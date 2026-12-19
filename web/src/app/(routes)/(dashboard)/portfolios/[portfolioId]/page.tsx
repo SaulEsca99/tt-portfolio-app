@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { portfolioTable, portfolioCandidateTable, assetTable } from "@/server/db/domain.schema";
 import { eq, and } from "drizzle-orm";
 import { OptimizationPanel } from "@/client/modules/optimization/components/optimization-panel";
+import { ParetoPanel } from "@/client/modules/optimization/components/pareto-panel";
 import { AddAssetSection } from "@/client/modules/portfolio-builder/features/add-asset/add-asset-section";
 import { Badge } from "@/client/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/client/components/ui/tabs";
@@ -63,6 +64,7 @@ export default async function PortfolioDetailPage({ params }: Props) {
             Activos candidatos ({candidates.length})
           </TabsTrigger>
           <TabsTrigger value="optimize">Optimizar</TabsTrigger>
+          <TabsTrigger value="pareto">Frontera de Pareto</TabsTrigger>
         </TabsList>
 
         {/* Tab: Candidatos */}
@@ -90,6 +92,17 @@ export default async function PortfolioDetailPage({ params }: Props) {
               portfolioId={portfolioId}
               portfolioName={portfolio.name}
             />
+          )}
+        </TabsContent>
+
+        {/* Tab: Frontera de Pareto (multiobjetivo) */}
+        <TabsContent value="pareto" className="pt-4">
+          {candidates.length < 2 ? (
+            <p className="text-sm text-muted-foreground">
+              Agrega al menos 2 activos candidatos antes de calcular el frente.
+            </p>
+          ) : (
+            <ParetoPanel portfolioId={portfolioId} />
           )}
         </TabsContent>
       </Tabs>

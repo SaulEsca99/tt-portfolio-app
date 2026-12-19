@@ -35,6 +35,12 @@ export const env = createEnv({
     ML_SERVICE_URL: z.url(),
     /** API key interna compartida con el ml-service (Bearer token) */
     ML_SERVICE_API_KEY: z.string().min(32),
+
+    // -------------------------------------------------------------------------
+    // Asistente conversacional (API de Anthropic) — server-only, opcional
+    // -------------------------------------------------------------------------
+    ANTHROPIC_API_KEY: z.string().optional(),
+    ANTHROPIC_MODEL: z.string().default("claude-sonnet-5-5"),
   },
 
   /**
@@ -65,6 +71,9 @@ export const env = createEnv({
 
     ML_SERVICE_URL: process.env.ML_SERVICE_URL,
     ML_SERVICE_API_KEY: process.env.ML_SERVICE_API_KEY,
+
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
 
     // Client
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
